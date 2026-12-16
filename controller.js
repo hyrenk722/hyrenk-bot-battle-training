@@ -226,8 +226,21 @@ globalThis.controller = {
       let goal = null, speedFrac = 1;
       const desiredRange = { mbt: 22, scout: 15, artillery: 38, drone: 20, missile: 30, apc: 12, engineer: 10 }[u.kind] ?? 18;
 
-      if (u.kind === "drone") {
-        if (hunt) {
+      // objective pressure: when behind on points, contesting points beats chasing kills
+      const myScore = o.score ? o.score[side] : 0;
+      const foeScore = o.score ? o.score[1 - side] : 0;
+      const behind = foeScore - myScore > 300;
+      const enemyHeld = objs.filter(ob => ob.owner === 1 - side);
+      const insideObj = objs.find(ob => dist(u.x, u.y, ob.x, ob.y) <= ob.radius);
+      const huntFar = hunt && dist(u.x, u.y, hunt.x, hunt.y) > FP * 34;
+      const goObjectives = behind && (huntFar || !focus);
+
+      if (insideObj && insideObj.owner !== side && u.kind !== "artillery") {
+        goal = null; // stay and contest/capture this point
+      } else if (u.kind === "drone") {
+        if (goObjectives && enemyHeld.length) {
+          goal = [enemyHeld[enemyHeld.length - 1].x, enemyHeld[enemyHeld.length - 1].y]; // contest lightest enemy point
+        } else if (hunt && !behind) {
           // hover at spotting distance, orbit slowly
           const a = angleTo(hunt.x, hunt.y, u.x, u.y);
           const rad = ((a + 300) / FULL) * 2 * Math.PI;
@@ -235,6 +248,11 @@ globalThis.controller = {
         } else if (notHeld.length) {
           goal = [notHeld[notHeld.length - 1].x, notHeld[notHeld.length - 1].y]; // lightest point, fast capture
         } else goal = hill;
+      } else if (goObjectives && u.kind !== "artillery") {
+        const target = (u.kind === "scout" ? notHeld[notHeld.length - 1] : notHeld[0]) || objs[0];
+        goal = target ? [target.x, target.y] : hill;
+        // fight on the way if an enemy is already in weapon range
+        if (near && nearD < spec.gun.maxRange * 0.9 && u.kind === "mbt") goal = null;
       } else if (hunt) {
         const d = dist(u.x, u.y, hunt.x, hunt.y) / FP;
         if (u.kind === "artillery") {

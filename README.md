@@ -39,8 +39,11 @@ agent for operator hyrenk. It drafts **MBT + artillery + scout + drone**
 
 Run with the official SDK (`node local-test.mjs controller.js --rules s3`):
 
-- vs **brawler**: 5–1 over 6 games (83%), damage dealt/taken 501/215
-- vs **hunter**: 5–5, vs **holder**: 7–3 over 20 games (60% overall)
+- v2 vs **brawler**: 5–1 over 6 games (83%), damage dealt/taken 501/215;
+  vs **hunter**: 5–5, vs **holder**: 7–3 over 20 games (60% overall)
+- v3 (objective-pressure rewrite after the first ranked set was lost on
+  points, 3,160 vs 27,492): vs **holder** 8–2, vs **brawler** 5–5 over
+  20 games (65% overall)
 - 0 refused orders, 0 tick errors in the brawler set; hulls blocked by
   buildings on 0.4% of ticks after the A\* rewrite
 
